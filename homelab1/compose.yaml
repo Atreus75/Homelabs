@@ -1,0 +1,34 @@
+services:
+  # externally visible host
+  dvwa-lab:
+    image: sagikazarmark/dvwa
+    tty: true # keep container alive with a terminal
+    stdin_open: true
+    networks:
+      seclab1:
+        ipv4_address: 170.70.0.10
+      seclab2:
+        ipv4_address: 170.70.1.10
+ 
+  # internal host
+  vsftpd-lab:
+    image: clintmint/vsftpd-2.3.4:1.0
+    command: sh -c "echo D0ck3r_H4ck3r > /root/flag.txt && ./vsftpd"
+    networks:
+      seclab2:
+        ipv4_address: 170.70.1.20
+
+networks:
+  seclab1:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 170.70.0.0/24
+  seclab2:
+    driver: ipvlan
+    driver_opts:
+      parent: wlan0
+    internal: true
+    ipam:
+      config:
+        - subnet: 170.70.1.0/24
